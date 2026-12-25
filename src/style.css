@@ -1,0 +1,167 @@
+* {box-sizing:border-box}
+body {background:#06050c;color:#ffdfef;font:16px Arial,sans-serif;margin:0}
+main {position:relative;height:100vh;height:100dvh;overflow:hidden}
+#night {display:block;width:100%;height:100%}
+button {display:inline-flex;align-items:center;justify-content:center;color:inherit;background:none;border:none;cursor:pointer;font:600 15px Arial,sans-serif;padding:0}
+svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;width:18px;height:18px}
+.dock,.tools {display:contents}
+nav button span,#magic[aria-pressed=false] .pine,#magic[aria-pressed=true] .heart{display:none}
+nav {position:absolute;right:3.8vw;bottom:max(4vh,env(safe-area-inset-bottom));display:flex;opacity:.74}
+nav:hover,nav:focus-within {opacity:1}
+nav button,.close {width:39px;height:39px;border-radius:50%;border:1px solid #ffcae335;background:#2d182758}
+nav button:hover,nav button:focus-visible {color:white;background:#c07a9d40;border-color:#ffdfef}
+button:focus-visible {outline:2px solid #ff99ca;outline-offset:2px}
+#rotate:not(.stopped) .play, #rotate.stopped .pause, [hidden] {display:none!important}
+html:fullscreen main nav{opacity:0}
+html:fullscreen main nav:hover,html:fullscreen main nav:focus-within,html:fullscreen main.controls nav{opacity:1}
+.actions{display:flex;align-items:center}
+.primary{color:white;background:#992756;border-radius:23px;padding:10px 14px}
+dialog {color:#462737; background:radial-gradient(ellipse at 50% 30%,#fffefa,#ffe7f0); color-scheme:light; padding:0;overflow:hidden; text-align:center; width:min(92vw,460px); max-height:none; border:1px solid #e4aac7; border-radius:22px; box-shadow:inset 0 0 0 7px #fff6f9,inset 0 0 0 8px #eeb4cb,0 30px 85px #01081885;overflow-wrap:anywhere}
+dialog[open] {animation:reveal .4s ease-out}
+dialog::backdrop {background:#00102499; backdrop-filter:blur(6px)}
+@keyframes reveal {from {opacity:0;transform:translateY(25px) rotate(-3deg) scale(.94)}}
+.close {position:absolute; top:14px;right:14px;color:#624231; background:none;width:34px;height:34px; font:26px Arial;z-index:2}
+.close:hover {background:#f1e4d3}
+h2 {color:#982147;font:400 31px "Times New Roman",Cambria,"Noto Serif",serif; margin:12px 0 20px}
+.holly {color:#c27894;font-size:28px}
+#card p {white-space:pre-wrap; font:19px/1.55 "Times New Roman",Cambria,"Noto Serif",serif}
+#card #signature {font-style:italic;color:#982147}
+label {text-align:left; display:block; font-size:14px; margin-bottom:16px; font-weight:bold}
+input,textarea {width:100%; margin-top:6px; border:1px solid #c6beaf; border-radius:9px; color:#193a36; font:16px/1.4 Arial; padding:10px;resize:vertical}
+.actions {justify-content:space-between; gap:8px}
+.actions button {font-size:14px; padding:0 14px; height:44px}
+small {display:block; margin-top:16px; color:#615645; line-height:1.5}
+@media(prefers-reduced-motion:reduce) {dialog[open], button {transition:none;animation:none}}
+#night{touch-action:none;cursor:grab}
+#night:active{cursor:grabbing}
+nav{gap:4px;border:1px solid #fff2fa20;border-radius:50px;padding:4px;background:#10091899;backdrop-filter:blur(12px);transition:opacity .3s}
+nav button{border:0;background:none}
+nav button:hover,nav button[aria-pressed=true]{background:#ec82ae32}
+#gesture.active{color:#a5f8ce}
+#feedback,#tracking{position:absolute;left:50%;transform:translateX(-50%);top:4%;padding:9px 16px;font-size:13px;line-height:1.45;letter-spacing:.018em;background:#130d20be;color:#ffe7f3;border-radius:26px;text-align:center;width:max-content;max-width:90%}
+#feedback{opacity:0;transition:opacity .35s;pointer-events:none}
+#feedback.active{opacity:1}
+#tracking{top:12px;left:12px;transform:none;font-size:12px}
+#tracking i{display:inline-block;width:7px;height:7px;border-radius:100%;background:#a5f8ce;margin-right:7px}
+#stopCamera{font-size:12px;margin-left:16px;color:white;text-decoration:underline}
+#editor small{margin:10px 0 14px}
+#editor label{margin-bottom:11px}
+button:disabled{opacity:.5;cursor:default}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px;text-align:left}
+dt{color:#9a214b;font-weight:600}
+dd{margin:0}
+#guide p{font-size:14px;line-height:1.5}
+#cameraError{color:#94194a}
+#startCamera{margin-top:16px;padding:14px 24px}
+@media (hover:hover){main.quiet:not(:fullscreen) nav:not(:hover):not(:focus-within){opacity:.36}}
+:root {
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+}
+body {overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+main {user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stage {display:none;position:absolute;pointer-events:none}
+#editor {width:min(94vw,510px)}
+.paper {padding:44px 36px 30px;max-height:90vh;max-height:min(90dvh,calc(var(--view,100dvh) - var(--safe-top) - var(--safe-bottom) - 22px));overflow:auto;overscroll-behavior:contain;scroll-padding:46px 0 24px}
+#editor .paper {padding-top:32px}
+#guide .paper {padding:32px 27px 22px}
+dialog {max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 18px)}
+dialog[open] {position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);margin:auto}
+dialog .close {background:#fff5f8e8}
+input,textarea{display:block;background:#fffdfe;border:1px solid #dfb8ca;border-radius:12px;color:#45243b;scroll-margin-block:16px}
+input:focus,textarea:focus {outline:2px solid #be4c82;outline-offset:1px}
+@media(max-aspect-ratio:104/100){
+ nav{left:50%;right:auto;transform:translateX(-50%);bottom:max(2.1dvh,var(--safe-bottom))}
+}
+/* Chừa chỗ cho thanh công cụ và vùng an toàn của điện thoại. */
+@media (max-width:760px), (max-height:560px), (pointer:coarse) and (max-width:1100px) {
+ main{--bar-bottom:calc(var(--safe-bottom) + 12px);--top-tools:calc(var(--safe-top) + 10px)}
+ #stage{display:block;inset:calc(var(--top-tools) + 58px) var(--safe-right) calc(var(--bar-bottom) + 82px) var(--safe-left)}
+ main nav,html:fullscreen main nav,main.quiet:not(:fullscreen) nav:not(:hover):not(:focus-within){
+   position:static;display:contents;opacity:1;transform:none;backdrop-filter:none
+ }
+ .dock,.tools{position:absolute;display:flex;align-items:center;isolation:isolate;gap:2px;
+   border:1px solid #ffc9df35;background:linear-gradient(130deg,#241426e8,#100e1be8);
+   box-shadow:0 6px 30px #03010855,inset 0 1px #fff0f509;
+   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ .dock{inset:auto var(--safe-right) var(--bar-bottom) var(--safe-left);margin-inline:auto;
+   width:min(92%,394px);max-width:calc(100% - var(--safe-left) - var(--safe-right) - 16px);
+   padding:5px;border-radius:28px}
+ .tools{top:var(--top-tools);right:calc(14px + var(--safe-right));border-radius:30px;gap:0}
+ .tools button{width:44px;height:44px;color:#f9deec}
+ .dock button{flex:1 1 0;min-width:0;height:54px;border-radius:22px;flex-direction:column;gap:5px;color:#ffdeef}
+ .dock span{display:block;white-space:nowrap;font:500 clamp(10px,2.85vw,12px)/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+ nav svg{width:21px;height:21px}
+ nav button:active{transform:scale(.93);background:#fbcde427}
+ .dock #open{background:linear-gradient(145deg,#ffe6ef,#f5b4d0);color:#4c1e37;box-shadow:0 0 20px #ff91c126}
+ #open span {font-weight:650}
+ #magic[aria-pressed=true]{color:#ffabcd;background:#f076ad20}
+ #magic[aria-pressed=true] svg {stroke-width:1.8}
+ #feedback,#tracking {top:var(--top-tools);left:calc(12px + var(--safe-left));transform:none;
+   max-width:calc(100% - 128px - var(--safe-left) - var(--safe-right));min-height:44px;
+   font-size:12px;line-height:1.35;padding:6px 12px;border-radius:20px;display:flex;align-items:center;text-align:left}
+ #tracking{padding:0 4px 0 12px}
+ #tracking i{flex:none}
+ #stopCamera{min-width:44px;min-height:44px;margin-left:2px}
+ main:has(#tracking:not([hidden])) #feedback{display:none}
+ dialog .close{width:44px;height:44px;right:9px;top:9px;color:#972c58}
+ .paper,#guide .paper,#editor .paper{padding:38px clamp(18px,6vw,31px) 24px}
+ #card p{font:clamp(17px,4.6vw,20px)/1.5 "Times New Roman",Cambria,"Noto Serif",serif}
+ #guide h2,#editTitle{font-size:clamp(22px,6vw,27px);margin:6px 12px 18px}
+ #card h2{font-size:clamp(24px,7vw,30px)}
+ .actions button{padding-inline:9px;font-size:14px;min-height:46px;height:auto}
+ .actions button:first-child{border:1px solid #d4a5bc;border-radius:26px;flex:1}
+ .actions .primary{flex:1.35}
+ #editor small{font-size:13px;margin:12px 0 0}
+ #editor textarea{min-height:80px;max-height:34dvh}
+}
+@media (orientation:landscape) and (max-height:560px), (orientation:landscape) and (pointer:coarse) and (max-width:1100px) {
+ #stage{inset:calc(var(--safe-top) + 5px) var(--safe-right) calc(var(--safe-bottom) + 66px) var(--safe-left)}
+ main nav,html:fullscreen main nav,main.quiet:not(:fullscreen) nav:not(:hover):not(:focus-within){
+   display:flex;position:absolute;inset:auto var(--safe-right) calc(var(--safe-bottom) + 6px) var(--safe-left);margin-inline:auto;
+   width:max-content;max-width:calc(100vw - var(--safe-right) - var(--safe-left) - 8px);
+   align-items:center;background:#1d1123e8;gap:2px;padding:3px
+ }
+ .tools,.dock {display:contents}
+ .dock button,.tools button{min-width:0;flex:0 1 48px;width:48px;height:44px}
+ .dock span{display:none}
+ #feedback,#tracking{top:calc(var(--safe-top) + 6px);max-width:21vw;font-size:11px;padding:4px 8px}
+ #tracking{flex-wrap:wrap}
+ #feedback{pointer-events:none}
+  #editor textarea {min-height:72px}
+}
+@media(max-width:350px){.dock{width:96%}.dock span{font-size:10px}.actions button{font-size:13px;padding-inline:5px}#feedback{font-size:11px}}
+
+#open.stars svg:not(.constellation),#open:not(.stars) .constellation{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #card.from-gift[open]{animation:unfold 1.3s cubic-bezier(.42,0,.58,1) both}
+  #card.from-gift[open]::backdrop{animation:veil 1.2s ease both}
+  #card.from-gift[open] .paper{animation:ink .8s .45s ease-out both}
+}
+@keyframes unfold {
+  from {opacity:0;transform:translateY(var(--rise,32vh)) rotate(-4deg) scale(.12)}
+  62% {opacity:1}
+  to {opacity:1;transform:translateY(0) rotate(0) scale(1)}
+}
+@keyframes veil {from{opacity:0}to{opacity:1}}
+@keyframes ink {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#card {cursor:pointer;touch-action:pan-y pinch-zoom}
+#card .paper {touch-action:pan-y pinch-zoom}
+@media(prefers-reduced-motion:no-preference){
+  #card.returning[open]{animation:foldLetter .9s ease-in-out both}
+  #card.returning[open]::backdrop{animation:veil .9s ease-in-out reverse both}
+}
+@keyframes foldLetter{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translateY(min(7vh,48px)) scale(.84)}
+}
+
+/* Ẩn thanh nút điều khiển */
+nav[aria-label="Điều khiển thiệp"]{display:none!important}
+
+/* Ẩn dòng gợi ý */
+#feedback{display:none!important}

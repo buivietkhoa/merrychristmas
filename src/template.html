@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#06050c">
+  <title>Noël ký ức</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="night" aria-label="Merry Christmas. Chạm hộp quà để hiện chòm sao. Chạm lại vào hộp quà để đọc thư. Chạm vào thư để trở về cây thông. Kéo để xoay."></canvas>
+    <div id="stage" aria-hidden="true"></div>
+    <div id="feedback" role="status"></div>
+    <video id="webcam" muted playsinline hidden></video>
+    <aside id="tracking" hidden><i></i><span id="handState">Đang tìm bàn tay</span><button id="stopCamera">Tắt</button></aside>
+    <nav aria-label="Điều khiển thiệp">
+      <div class="dock">
+        <button id="replay" title="Xem lại từ đầu" aria-label="Xem lại từ đầu">
+          <svg viewBox="0 0 24 24"><path d="M3.7 8a9 9 0 1 1-.5 7M3 3v6h6"/></svg>
+          <span aria-hidden="true">Xem lại</span>
+        </button>
+        <button id="rotate" title="Tạm dừng" aria-label="Tạm dừng">
+          <svg class="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg>
+          <svg class="play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z" fill="currentColor"/></svg>
+          <span aria-hidden="true">Tạm dừng</span>
+        </button>
+        <button id="open" class="stars" title="Tỏa sao" aria-label="Tỏa sao">
+          <svg class="constellation" viewBox="0 0 24 24"><path d="M3 16l6-9 7 5 5-8M16 12l2 8"/><g fill="currentColor"><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="7" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="21" cy="4" r="1.6"/><circle cx="18" cy="20" r="1.6"/></g></svg>
+          <svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+          <span aria-hidden="true">Tỏa sao</span>
+        </button>
+        <button id="magic" aria-pressed="false" title="Hiện trái tim" aria-label="Hiện trái tim">
+          <svg class="heart" viewBox="0 0 24 24"><path d="M12 21 3.5 12C-2 5 7 0 12 7 17 0 26 5 20.5 12Z"/></svg>
+          <svg class="pine" viewBox="0 0 24 24"><path d="M12 2 6 10h3l-5 5h4l-5 5h18l-5-5h4l-5-5h3ZM12 20v2"/></svg>
+          <span aria-hidden="true">Trái tim</span>
+        </button>
+        <button id="edit" title="Viết lời chúc" aria-label="Viết lời chúc">
+          <svg viewBox="0 0 24 24"><path d="m4 15-1 6 6-1L21 8q1-1-1-3l-1-1q-2-2-3-1ZM14 5l5 5M4 15l5 5"/></svg>
+          <span aria-hidden="true">Viết thiệp</span>
+        </button>
+      </div>
+      <div class="tools">
+        <button id="gesture" title="Điều khiển bằng tay" aria-label="Điều khiển bằng tay">
+          <svg viewBox="0 0 24 24"><path d="M7 14V5a1.6 1.6 0 0 1 3.2 0v6-8a1.6 1.6 0 0 1 3.2 0v8-7a1.6 1.6 0 0 1 3.2 0v8-5a1.6 1.6 0 0 1 3.2 0v9c-1 8-10 8-13 4l-5-7c-1-2 1-4 3-2Z"/></svg>
+        </button>
+        <button id="full" title="Toàn màn hình" aria-label="Toàn màn hình">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <dialog id="guide" aria-labelledby="how">
+    <button class="close" aria-label="Đóng hướng dẫn">×</button>
+    <div class="paper">
+      <h2 id="how">Điều khiển bằng tay</h2>
+      <dl>
+        <dt>Xòe tay</dt><dd>Hiện chòm sao</dd>
+        <dt>Nắm tay</dt><dd>Gom sao thành cây</dd>
+        <dt>Đưa tay ngang</dt><dd>Xoay cây</dd>
+        <dt>Chụm ngón cái và trỏ</dt><dd>Mở hoặc đóng thư</dd>
+        <dt>Ghép tim bằng hai tay</dt><dd>Hiện trái tim và mở thư</dd>
+      </dl>
+      <p>Giữ mỗi cử chỉ khoảng nửa giây. Để ghép tim, chạm hai đầu ngón trỏ ở trên và hai đầu ngón cái ở dưới.</p>
+      <small>Cần mạng để tải MediaPipe. Camera chỉ dùng để nhận cử chỉ trên thiết bị. Thiệp không ghi hình hay gửi khung hình đi.</small>
+      <button id="startCamera" class="primary">Bật camera</button>
+      <p id="cameraError" role="alert"></p>
+      <small>Bạn cũng có thể kéo để xoay, chạm hộp quà để hiện chòm sao rồi chạm lại để mở thư.</small>
+    </div>
+  </dialog>
+  <dialog id="card" aria-labelledby="recipient">
+    <button class="close" aria-label="Đóng thư và trở về cây thông">×</button>
+    <div class="paper">
+      <div class="holly" aria-hidden="true">✧ &nbsp; ✶ &nbsp; ✧</div>
+      <h2 id="recipient"></h2>
+      <p id="message"></p>
+      <p id="signature"></p>
+      <div class="holly" aria-hidden="true">❄</div>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <button class="close" aria-label="Đóng trình chỉnh sửa">×</button>
+    <div class="paper">
+      <h2 id="editTitle">Thiệp của bạn</h2>
+      <form>
+        <label>Tên người nhận<input name="to" enterkeyhint="next" required maxlength="36"></label>
+        <label>Lời chúc<textarea name="wish" rows="4" required maxlength="800"></textarea></label>
+        <label>Chữ ký<input name="from" enterkeyhint="done" maxlength="70"></label>
+        <div class="actions">
+          <button type="submit">Xem thiệp</button>
+          <button type="submit" name="download" class="primary" disabled>Tải thiệp HTML</button>
+        </div>
+        <small>Mở index.html ở thư mục chính để tải thiệp.</small>
+      </form>
+    </div>
+  </dialog>
+  <!-- Bạn cũng có thể thay trực tiếp nội dung các dòng dưới đây. -->
+  <script type="application/json" id="words">
+  {
+    "to": "Tặng em",
+    "wish": "Hi vọng nó có thể khiến em đỡ mệt mỏi hơn ạ.",
+    "from": ""
+  }
+  </script>
+  <script src="memory.js"></script>
+  <script src="noel.js"></script>
+  <script src="hands.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
