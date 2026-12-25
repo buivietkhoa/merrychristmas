@@ -1274,21 +1274,38 @@ form.onsubmit=e=>{
 sizeScene();player();showControls();
 tip('Chạm hộp quà để hiện chòm sao',5000);
 
-// Nhạc nền: đặt tệp last-christmas.mp3 cạnh index.html. Nhạc bắt đầu ở lần chạm đầu tiên (trình duyệt không cho tự phát).
+// Nhạc nền: phát Last Christmas qua trình phát YouTube ẩn. Bắt đầu ở lần chạm đầu tiên (trình duyệt không cho tự phát).
 (function(){
-  const music=new Audio('last-christmas.mp3');
-  music.loop=true;music.volume=.3;music.preload='auto';
-  let started=false;
+  const VIDEO_ID='KhqNTjbQ71A',VOLUME=30;
+  let yt=null,ready=false,wantPlay=false,started=false;
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden';
+  holder.innerHTML='<div id="ytMusic"></div>';
+  document.body.appendChild(holder);
+  window.onYouTubeIframeAPIReady=()=>{
+    yt=new YT.Player('ytMusic',{
+      width:'200',height:'200',videoId:VIDEO_ID,
+      playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,modestbranding:1},
+      events:{
+        onReady:()=>{ready=true;yt.setVolume(VOLUME);if(wantPlay)yt.playVideo()},
+        onStateChange:e=>{if(e.data===YT.PlayerState.ENDED){yt.seekTo(0);yt.playVideo()}}
+      }
+    });
+  };
+  const api=document.createElement('script');
+  api.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(api);
   function start(){
     if(started)return;
-    started=true;
-    music.play().catch(()=>{started=false});
-    if(started)removeEventListener('pointerdown',start,true),removeEventListener('keydown',start,true);
+    started=true;wantPlay=true;
+    if(ready){yt.setVolume(VOLUME);yt.playVideo()}
+    removeEventListener('pointerdown',start,true);removeEventListener('keydown',start,true);
   }
   addEventListener('pointerdown',start,true);
   addEventListener('keydown',start,true);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)music.pause();else if(started)music.play().catch(()=>{});
+    if(!ready||!started)return;
+    if(document.hidden)yt.pauseVideo();else yt.playVideo();
   });
 })();
 
